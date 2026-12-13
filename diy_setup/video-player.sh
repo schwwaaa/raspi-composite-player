@@ -1,6 +1,5 @@
-# save this file to /usr/local/bin/
-
 #!/bin/bash
+# save this file to /usr/local/bin/
 set -e
 
 MEDIA_DIR="/home/mediaplayer/media"

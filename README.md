@@ -32,10 +32,10 @@ So… **we did it so you don’t have to**.
 
 1. Download image
    https://drive.google.com/file/d/1Y6pwTen5M_y9hYgS8aJSBdjM-uiVRS7-/view?usp=sharing
-3. Uncompress image file
-4. Write the image to an SD card  
-5. Insert the SD card into the Pi  
-6. Power it on  
+2. Uncompress image file
+3. Write the image to an SD card  
+4. Insert the SD card into the Pi  
+5. Power it on  
 
 That’s it.
 
@@ -65,7 +65,7 @@ You should be able to SSH in immediately.
 
 1. Remove the SD card from the Pi after powering it down safely
 2. Insert it into another computer  
-3. On the **boot** partition, create a file called `wpa_supplicant.conf`:
+3. On the **boot** partition, create a file called `wpa_supplicant.conf` (a copy of [`wpa_supplicant.conf.example`](wpa_supplicant.conf.example) with your own network name and password):
 
 ```ini
 country=US
@@ -76,7 +76,7 @@ network={
 }
 ```
 
-4. Savem, reinsert the SD card and boot the Pi
+4. Save, reinsert the SD card and boot the Pi
 
 It should connect automatically. Should. 
 
@@ -92,6 +92,14 @@ If needed, you can also enable it by placing a **blank file named `ssh`** in the
 ssh mediaplayer@<pi-ip-address>
 ```
 
+After your first login, set your own password:
+
+```bash
+passwd
+```
+
+The image ships with the same password on every card, so change it before the Pi goes on a shared network.
+
 ---
 
 ## Video Preparation (Important)
@@ -102,16 +110,18 @@ Performance depends heavily on how the video is prepared.
 
 Videos should be **pre-encoded** to avoid runtime scaling and stutter.
 
-Example FFmpeg command for displaying videos on an old 12 " CRT with clapped out speakers:
+Example FFmpeg command for displaying videos on an old 12 " CRT with clapped out speakers (each option is explained in [`crt_convert.md`](crt_convert.md)):
 
 ```bash
 ffmpeg -i input.mp4 \
   -vf "scale=720:480:force_original_aspect_ratio=decrease,\
-pad=720:480:(ow-iw)/2:(oh-ih)/2" \
+pad=720:480:(ow-iw)/2:(oh-ih)/2,setsar=1" \
   -r 30000/1001 \
   -pix_fmt yuv420p \
   -c:v libx264 -profile:v baseline -level 3.0 \
-  -b:v 1500k \
+  -preset slow \
+  -b:v 1500k -maxrate 1500k -bufsize 3000k \
+  -movflags +faststart \
   -c:a aac -ar 44100 -ac 2 -b:a 128k \
   output_pi_crt.mp4
 ```
@@ -154,7 +164,7 @@ Re-encode to **720×480**, **H.264 Baseline**, ~**1–1.5 Mbps**.
 
 Composite output may not be forced.
 
-This image already handles that — but if rolling your own, check `config.txt` and ensure you are not using KMS (`vc4-kms-v3d`).
+This image already handles that — but if rolling your own, check `config.txt` and ensure you are not using KMS (`vc4-kms-v3d`). See [`diy_setup/README.md`](diy_setup/README.md).
 
 
 ### No network
@@ -165,6 +175,12 @@ This image already handles that — but if rolling your own, check `config.txt` 
 
 ---
 
+
+## Build your own (DIY)
+
+The scripts, services and setup steps behind the image are in [`diy_setup/`](diy_setup/README.md).
+
+---
 
 ## Notes
 
